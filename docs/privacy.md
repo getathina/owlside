@@ -149,7 +149,7 @@
 ## Consent
 
 Nothing is sensed and nothing is sent until the person allows it. The consent
-page of the Setup window, titled "Athina and Your Privacy", is the first thing
+page of the Setup window, titled "Owlside and Your Privacy", is the first thing
 a launch shows while there is no Allow on record: a first launch, an install
 from before the window existed, and a launch after Not Now or a withdrawal. It
 comes before the permissions page, which Allow moves on to only when a
@@ -179,9 +179,10 @@ where every earlier build reads it, and every other provider's under
 `providerConsents` (`Consent`): Allow or Not Now, when, and the version of the
 disclosure it answered. An Allow counts
 only for `Consent.disclosureVersion` or later, so a change to what is sent
-that the person would want to hear about bumps the version and the consent
-page asks again. A settings file that cannot be read loads as the defaults,
-which hold no answer, so it asks again then too.
+that the person would want to hear about, or to the name the page gives the
+app, bumps the version and the consent page asks again. A settings file that
+cannot be read loads as the defaults, which hold no answer, so it asks again
+then too.
 
 Without an Allow the sensing pipeline stays in the `waitingForConsent` mode
 (`SensingMode.resolve`, which checks consent before anything else): focus

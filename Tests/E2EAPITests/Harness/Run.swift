@@ -52,7 +52,8 @@
     ///
     /// The run starts from the seeded settings, which carry an Allow on the consent page
     /// (docs/privacy.md "Consent"); `consented: false` starts it without one, as a first launch
-    /// does.
+    /// does. `disclosureVersion` rewrites the Allow's version, so a scenario can start with an
+    /// Allow given to an older disclosure, which no longer counts (`Consent.disclosureVersion`).
     ///
     /// No more scenarios run at once than the harness's `--jobs` allows; the wait for a turn is
     /// not part of the time limit.
@@ -60,6 +61,7 @@
       _ name: String,
       arguments: [String] = [],
       consented: Bool = true,
+      disclosureVersion: Int? = nil,
       timeLimit: Duration = defaultTimeLimit,
       _ body: (Run) async throws -> Void
     ) async {
@@ -75,7 +77,16 @@
       }
       await Turns.shared.take()
       do {
-        try await perform(name, app, arguments, consented, timeLimit, configuration, body)
+        try await perform(
+          name,
+          app,
+          arguments,
+          consented,
+          disclosureVersion,
+          timeLimit,
+          configuration,
+          body
+        )
       } catch {
         Issue.record("\(name) left no evidence: \(error)")
       }
@@ -87,6 +98,7 @@
       _ app: URL,
       _ arguments: [String],
       _ consented: Bool,
+      _ disclosureVersion: Int?,
       _ timeLimit: Duration,
       _ configuration: Configuration,
       _ body: (Run) async throws -> Void
@@ -113,7 +125,12 @@
       var run: Run?
       var failure: String?
       do {
-        try seed(home, from: configuration.settings, consented: consented)
+        try seed(
+          home,
+          from: configuration.settings,
+          consented: consented,
+          disclosureVersion: disclosureVersion
+        )
         let directory = try ControlDirectory.make()
         control = directory
         say("control directory \(directory.url.path)")
@@ -395,12 +412,18 @@
 
     /// A fresh home with the seeded settings: the owner's own apps excluded, so a replayed
     /// callout never lands on his work, the triage gate at its 5 second floor, and, unless
-    /// `consented` is false, an Allow on the consent page.
-    private static func seed(_ home: URL, from settings: URL, consented: Bool) throws {
+    /// `consented` is false, an Allow on the consent page, answering `disclosureVersion` when
+    /// one is given.
+    private static func seed(
+      _ home: URL,
+      from settings: URL,
+      consented: Bool,
+      disclosureVersion: Int?
+    ) throws {
       let support = home.appendingPathComponent("Library/Application Support/athina")
       try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
       let seeded = support.appendingPathComponent("settings.json")
-      guard !consented else {
+      if consented, disclosureVersion == nil {
         try FileManager.default.copyItem(at: settings, to: seeded)
         return
       }
@@ -408,7 +431,15 @@
         var fields = try JSONSerialization.jsonObject(with: Data(contentsOf: settings))
           as? [String: Any]
       else { throw AppProcess.Failure("\(settings.path) holds no settings object") }
-      fields["consent"] = nil
+      if consented, let version = disclosureVersion {
+        guard var consent = fields["consent"] as? [String: Any] else {
+          throw AppProcess.Failure("\(settings.path) holds no consent answer to re-version")
+        }
+        consent["disclosureVersion"] = version
+        fields["consent"] = consent
+      } else {
+        fields["consent"] = nil
+      }
       try JSONSerialization.data(withJSONObject: fields, options: [.prettyPrinted, .sortedKeys])
         .write(to: seeded)
     }

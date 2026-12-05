@@ -41,12 +41,16 @@ public struct Consent: Codable, Equatable, Sendable {
   /// The version of what the consent page discloses.
   ///
   /// Bump it when what leaves the Mac, who receives it, or what is kept on
-  /// the Mac changes in a way the person would want to hear about: an Allow
-  /// given to an older disclosure no longer counts, and the window asks
-  /// again.
+  /// the Mac changes in a way the person would want to hear about, or when
+  /// the name the page gives the app changes. An Allow given to an older
+  /// disclosure no longer counts, and the window asks again.
+  ///
+  /// A rename asks because an Allow is an answer to the words on the page:
+  /// one given while the page said Athina does not cover the page that now
+  /// says Owlside. The re-ask is the one consent page; nothing else is reset.
   ///
   /// 2: triage goes to TypeSafe, which the page names beside the provider.
-  /// 3: the page names the app and its mentor Owlside.
+  /// 3: the page calls the app Owlside, where it called it Athina.
   public static let disclosureVersion = 3
 
   /// The privacy policy the consent page and Settings > Privacy both link

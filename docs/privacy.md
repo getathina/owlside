@@ -179,9 +179,10 @@ where every earlier build reads it, and every other provider's under
 `providerConsents` (`Consent`): Allow or Not Now, when, and the version of the
 disclosure it answered. An Allow counts
 only for `Consent.disclosureVersion` or later, so a change to what is sent
-that the person would want to hear about bumps the version and the consent
-page asks again. A settings file that cannot be read loads as the defaults,
-which hold no answer, so it asks again then too.
+that the person would want to hear about, or to the name the page gives the
+app, bumps the version and the consent page asks again. A settings file that
+cannot be read loads as the defaults, which hold no answer, so it asks again
+then too.
 
 Without an Allow the sensing pipeline stays in the `waitingForConsent` mode
 (`SensingMode.resolve`, which checks consent before anything else): focus

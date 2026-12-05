@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/getathina/owlside/compare/v0.5.0...v0.6.0) (2026-12-05)
+
+
+### Features
+
+* call the app Owlside on the consent page ([a650eec](https://github.com/getathina/owlside/commit/a650eec5ede73e240daa6a4b4bfd3c9a47b8eee2))
+
 ## [0.5.0](https://github.com/getathina/owlside/compare/v0.4.0...v0.5.0) (2026-12-05)
 
 

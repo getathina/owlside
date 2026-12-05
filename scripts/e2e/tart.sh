@@ -176,3 +176,4 @@ dropped="$(sed -nE 's/^moments=[0-9]+ kept=[0-9]+ dropped=([0-9]+) pending=[0-9]
 [ "$guest_status" = 0 ] || die "the run in the VM exited $guest_status"
 
 echo "test-e2e-tart: passed, both tiers with capture-race dropped=0 at $commit; evidence in $out"
+echo "test-e2e-tart: the pulled image stays in Tart's cache, up to 140 GB; tart delete its name from tart list --source oci frees it"

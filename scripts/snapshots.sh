@@ -522,8 +522,8 @@ case "$command" in
     sets=3
     passes=3
     compared=1
-    if ! git -C "$ROOT" show "$base:Tests/UISnapshotsSmokeTests/UISnapshotsSmokeTests.swift" 2>/dev/null \
-      | grep -q UI_SNAPSHOTS_SMOKE_ONLY; then
+    if ! grep -q UI_SNAPSHOTS_SMOKE_ONLY \
+      < <(git -C "$ROOT" show "$base:Tests/UISnapshotsSmokeTests/UISnapshotsSmokeTests.swift" 2>/dev/null); then
       # A base from before this mode cannot draw its set for comparing, so
       # HEAD is drawn alone, which still fails on a snapshot it cannot draw.
       compared=0

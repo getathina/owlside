@@ -116,8 +116,12 @@ dismiss_by_click() {
 	before="$(mouse_downs)"
 	if [ "$where" = empty-bar ]; then
 		# Read now: the bar's empty space depends on the front app's menus.
-		target="$("$DRIVE" bar | sed -n 's/^empty=//p')"
-		[ -n "$target" ] && [ "$target" != none ] || { log "no empty menu bar space to click"; return 1; }
+		local bar
+		bar="$("$DRIVE" bar)"
+		target="$(sed -n 's/^empty=//p' <<<"$bar")"
+		# The listing says what is in the way, which a throwaway VM's run cannot be asked later.
+		[ -n "$target" ] && [ "$target" != none ] \
+			|| { log "no empty menu bar space to click"; printf '%s\n' "$bar" >>"$RUN_DIR/transcript.log"; return 1; }
 		x="${target%%,*}"
 		y="${target##*,}"
 		log "empty menu bar space at $x,$y"

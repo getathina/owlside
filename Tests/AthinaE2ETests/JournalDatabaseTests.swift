@@ -122,6 +122,19 @@ import Testing
       screenRect: CGRect(x: 0, y: 0, width: 100, height: 100),
       jpeg: Data()
     )
+    // The app's start journals the app in front, with no app before it: not a switch.
+    try await journal.record(
+      JournalEvent(timestamp: start - 10, kind: .appSwitch, appName: "TextEdit")
+    )
+    _ = try await journal.record(
+      ActivityObservation(
+        timestamp: start - 5,
+        focus: focus,
+        frame: frame,
+        textBlocks: [],
+        reason: .inputSettled
+      )
+    )
     try await journal.record(
       JournalEvent(timestamp: start, kind: .windowSwitch, appName: "TextEdit")
     )

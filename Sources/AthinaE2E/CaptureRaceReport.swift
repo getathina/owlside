@@ -12,6 +12,11 @@ import Foundation
 ///
 /// Switches with no capture between them are one change moment: the scheduler
 /// keeps one pending focus change, so one capture answers the whole burst.
+///
+/// The app in front when sensing starts is journaled as a switch from no app.
+/// No one switched and no capture was in flight, so it is not read: on a Mac
+/// left idle the first capture is for settled input, which would count as a
+/// moment dropped.
 public enum CaptureRaceReport {
   /// An app or window switch the journal recorded, from its `events` table.
   public struct Switch: Equatable, Sendable {

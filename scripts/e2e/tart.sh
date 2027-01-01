@@ -24,11 +24,11 @@
 # none, and the guest agent's screen capture is pre-approved.
 set -euo pipefail
 
-# cirruslabs/macos-tahoe-xcode, tag 27.1: a macOS 26 guest with Xcode 27.1, so
-# a run here proves macOS 26, not 27. The sizes are its manifest's: 69.1 GB to
-# download and a 140 GB disk, which takes up to that much, so all of it is
-# asked for.
-IMAGE="ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7"
+# cirruslabs/macos-tahoe-xcode, tag 26.5: a macOS 26 guest with Xcode 26.5, the
+# closest published image to .xcode-version's 26.6, so a run here proves macOS
+# 26, not 27. The sizes are its manifest's: 69.3 GB to download and a 140 GB
+# disk, which takes up to that much, so all of it is asked for.
+IMAGE="ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:923c98d32e40ffadb6e6815a9722124b7a57bdf7d7763a708a2b28d1970831bd"
 IMAGE_GB=140
 # What a run writes to its copy-on-write clone (builds, caches, swap), with room
 # left over for this Mac.
@@ -39,7 +39,8 @@ DISPLAY_SIZE="1728x1117px"
 BOOT_SECONDS=300
 
 # Tart makes room for a clone or a pull by deleting other cached images, unless
-# this is set. This command deletes the VM it made and nothing else.
+# this is set. This command deletes the VM it made. Tart itself also empties its
+# partial downloads before every command but pull and clone.
 export TART_NO_AUTO_PRUNE=1
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd -P)"
@@ -121,6 +122,7 @@ git -C "$ROOT" archive --format=tar --output="$work/source.tar" "$commit" || die
 vm="athina-e2e-$(uuidgen)"
 echo "test-e2e-tart: cloning $vm from $IMAGE ($free_gb GB free, $needed GB needed)"
 tart clone "$IMAGE" "$vm" || die "tart could not clone the image"
+echo "test-e2e-tart: the image stays in Tart's cache, up to $IMAGE_GB GB, until: tart delete $IMAGE"
 tart set "$vm" --display "$DISPLAY_SIZE" || die "tart could not set the VM's display"
 
 echo "test-e2e-tart: starting $vm with no window"
@@ -176,4 +178,3 @@ dropped="$(sed -nE 's/^moments=[0-9]+ kept=[0-9]+ dropped=([0-9]+) pending=[0-9]
 [ "$guest_status" = 0 ] || die "the run in the VM exited $guest_status"
 
 echo "test-e2e-tart: passed, both tiers with capture-race dropped=0 at $commit; evidence in $out"
-echo "test-e2e-tart: the pulled image stays in Tart's cache, up to 140 GB; tart delete its name from tart list --source oci frees it"

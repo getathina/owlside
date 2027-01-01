@@ -21,7 +21,7 @@ while IFS= read -r -d '' file; do
 	[ -f "$file" ] || continue
 	case "$file" in
 	*.sh) scripts+=("$file") ;;
-	*) LC_ALL=C head -n1 "$file" | grep -qE '^#!.*[/ ](ba)?sh( |$)' && scripts+=("$file") ;;
+	*) grep -qE '^#!.*[/ ](ba)?sh( |$)' < <(LC_ALL=C head -n1 "$file") && scripts+=("$file") ;;
 	esac
 done < <(git ls-files -z --cached --others --exclude-standard)
 

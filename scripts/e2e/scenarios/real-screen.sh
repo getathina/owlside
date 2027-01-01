@@ -205,10 +205,12 @@ wait_window() {
 }
 
 # The screen point at the centre of an element, from a dump: "<x> <y>", empty
-# when the dump holds no such element. This is what a pointer step aims at.
+# when the dump holds no such element. This is what a pointer step aims at. The
+# name is the element's title or its description: macOS 26 puts a toolbar tab's
+# in the title.
 element_centre() {
-	awk -v role="$2" -v want="desc=\"$3\"" '
-		$1 == role && index($0, want) && match($0, /pos=\(-?[0-9]+,-?[0-9]+\) size=[0-9]+x[0-9]+/) {
+	awk -v role="$2" -v title="title=\"$3\"" -v desc="desc=\"$3\"" '
+		$1 == role && (index($0, title) || index($0, desc)) && match($0, /pos=\(-?[0-9]+,-?[0-9]+\) size=[0-9]+x[0-9]+/) {
 			split(substr($0, RSTART, RLENGTH), a, /[(,)x= ]+/)
 			printf "%d %d\n", a[2] + a[5] / 2, a[3] + a[6] / 2
 			exit

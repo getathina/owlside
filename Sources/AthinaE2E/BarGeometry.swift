@@ -64,6 +64,8 @@ public enum BarGeometry {
   /// A click there reaches the same global monitor an item click does, which is
   /// what makes it the control case for a dismissal.
   ///
+  /// An extra with no width is one the bar does not show, and is not counted.
+  ///
   /// Returns nil when the span is narrower than `minWidth`, rather than
   /// guessing: a scenario that cannot find empty bar space must say so.
   public static func emptyPoint(
@@ -71,7 +73,8 @@ public enum BarGeometry {
     extras: [BarItem],
     minWidth: Double = 24
   ) -> CGPoint? {
-    guard let lastTitle = sorted(menuTitles).last, let firstExtra = sorted(extras).first else {
+    let shown = extras.filter { $0.frame.width > 0 }
+    guard let lastTitle = sorted(menuTitles).last, let firstExtra = sorted(shown).first else {
       return nil
     }
     let span = firstExtra.frame.minX - lastTitle.frame.maxX

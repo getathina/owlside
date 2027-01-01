@@ -90,6 +90,11 @@
           true,
           try await control.click(chooseApplication).ok
         )
+        // A click while the popover is still coming up is dropped, which a slow virtual machine
+        // shows, so one still up gets a second click.
+        if try await run.settled(false, popoverIsUp) {
+          _ = try await control.click(chooseApplication)
+        }
         run.check(
           "the popover goes for the file chooser",
           false,

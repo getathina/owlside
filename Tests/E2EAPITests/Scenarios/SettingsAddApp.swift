@@ -85,16 +85,14 @@
 
         let app = try Self.makeApp(in: run.evidence, bundleID: "com.example.Chosen")
         try await openPopover("choosing")
+        // In a virtual machine, a click sent as soon as the popover's button was found left the
+        // popover up, and one sent about four seconds later took it down.
+        try await Task.sleep(for: .seconds(2))
         run.check(
           "a click on Choose Application… lands",
           true,
           try await control.click(chooseApplication).ok
         )
-        // A click while the popover is still coming up is dropped, which a slow virtual machine
-        // shows, so one still up gets a second click.
-        if try await run.settled(false, popoverIsUp) {
-          _ = try await control.click(chooseApplication)
-        }
         run.check(
           "the popover goes for the file chooser",
           false,

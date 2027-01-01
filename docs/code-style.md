@@ -27,7 +27,9 @@ names each path):
 1. Write the new version into `.xcode-version`.
 2. Run `make format` and `make lint` with that Xcode, and fix what the linter
    reports.
-3. Commit the pin and any reformatting together as one `style` commit, so
+3. Point `IMAGE` in `scripts/e2e/tart.sh`, the VM image `make test-e2e-tart`
+   builds with, at the new Xcode's, or the closest one published.
+4. Commit the pin and any reformatting together as one `style` commit, so
    every commit lints clean with the swift-format it pins.
 
 `make lint` cannot see every rule. By hand, and in review:

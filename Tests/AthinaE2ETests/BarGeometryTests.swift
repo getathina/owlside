@@ -57,6 +57,13 @@ import Testing
     #expect(BarGeometry.item(at: point!, in: titles + extras) == nil)
   }
 
+  @Test func hiddenExtrasDoNotFillTheBar() {
+    let titles = [item("TextEdit", x: 60, width: 40)]
+    // Control Center keeps items it does not show at the left edge, with no width.
+    let extras = [item("Control Center", x: 0, width: 0), item("Wi-Fi", x: 1100, width: 30)]
+    #expect(BarGeometry.emptyPoint(menuTitles: titles, extras: extras) == CGPoint(x: 600, y: 17))
+  }
+
   @Test func noEmptyPointWhenTheBarIsFull() {
     let titles = [item("TextEdit", x: 60, width: 40)]
     let extras = [item("Wi-Fi", x: 110, width: 30)]

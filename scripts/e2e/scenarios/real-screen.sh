@@ -116,8 +116,12 @@ dismiss_by_click() {
 	before="$(mouse_downs)"
 	if [ "$where" = empty-bar ]; then
 		# Read now: the bar's empty space depends on the front app's menus.
-		target="$("$DRIVE" bar | sed -n 's/^empty=//p')"
-		[ -n "$target" ] && [ "$target" != none ] || { log "no empty menu bar space to click"; return 1; }
+		local bar
+		bar="$("$DRIVE" bar)"
+		target="$(sed -n 's/^empty=//p' <<<"$bar")"
+		# The listing says what is in the way, which a throwaway VM's run cannot be asked later.
+		[ -n "$target" ] && [ "$target" != none ] \
+			|| { log "no empty menu bar space to click"; printf '%s\n' "$bar" >>"$RUN_DIR/transcript.log"; return 1; }
 		x="${target%%,*}"
 		y="${target##*,}"
 		log "empty menu bar space at $x,$y"
@@ -201,10 +205,12 @@ wait_window() {
 }
 
 # The screen point at the centre of an element, from a dump: "<x> <y>", empty
-# when the dump holds no such element. This is what a pointer step aims at.
+# when the dump holds no such element. This is what a pointer step aims at. The
+# name is the element's title or its description: macOS 26 puts a toolbar tab's
+# in the title.
 element_centre() {
-	awk -v role="$2" -v want="desc=\"$3\"" '
-		$1 == role && index($0, want) && match($0, /pos=\(-?[0-9]+,-?[0-9]+\) size=[0-9]+x[0-9]+/) {
+	awk -v role="$2" -v title="title=\"$3\"" -v desc="desc=\"$3\"" '
+		$1 == role && (index($0, title) || index($0, desc)) && match($0, /pos=\(-?[0-9]+,-?[0-9]+\) size=[0-9]+x[0-9]+/) {
 			split(substr($0, RSTART, RLENGTH), a, /[(,)x= ]+/)
 			printf "%d %d\n", a[2] + a[5] / 2, a[3] + a[6] / 2
 			exit

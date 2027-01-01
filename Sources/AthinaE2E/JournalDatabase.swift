@@ -79,7 +79,8 @@ public struct JournalDatabase: Sendable {
     let switches = try rows(
       """
       select id, timestamp, kind from events
-      where kind in ('appSwitch', 'windowSwitch') order by timestamp, id
+      where kind = 'windowSwitch' or (kind = 'appSwitch' and detail is not null)
+      order by timestamp, id
       """
     ).compactMap { row -> CaptureRaceReport.Switch? in
       guard row.count == 3, let id = Int(row[0]), let seconds = Double(row[1]) else { return nil }
